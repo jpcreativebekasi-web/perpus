@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPAC Perpustakaan Digital | Sample Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .hero-bg {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.95)), 
+                              url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=1200');
+            background-size: cover;
+            background-position: center;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body data-theme="cupcake" class="min-h-screen flex flex-col hero-bg font-sans">
+
+    <div class="navbar bg-base-100/90 backdrop-blur shadow-md sticky top-0 z-50 px-4 md:px-8">
+        <div class="flex-1">
+            <a class="btn btn-ghost text-xl font-bold text-primary gap-2">
+                <i class="bi bi-book-half"></i> SIBOOK <span class="badge badge-secondary text-xs">OPAC</span>
+            </a>
+        </div>
+        <div class="flex-none">
+            <ul class="menu menu-horizontal px-1 hidden md:flex gap-2" id="nav-desktop"></ul>
+            <div class="dropdown dropdown-end md:hidden">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-circle">
+                    <i class="bi bi-list text-xl"></i>
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52 gap-1" id="nav-mobile"></ul>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-grow container mx-auto px-4 py-8">
+        <div id="content-area">
+            <div class="text-center py-20">
+                <span class="loading loading-ring loading-lg text-primary"></span>
+                <p class="text-gray-500 mt-2">Memuat katalog perpustakaan...</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer footer-center p-4 bg-base-200 text-base-content mt-10">
+        <aside>
+            <p class="font-medium">© 2026 Perpustakaan Digital Sekolah - <span class="text-info">Mode Demo (Data Sampel)</span></p>
+        </aside>
+    </footer>
+
+    <script>
+        // ============================================
+        // DATA SAMPEL (Tanpa Google Sheets)
+        // ============================================
+        const SAMPLE_DATA = {
+            menu: [
+                { Menu: "Beranda", Status: "Aktif", Icon: "bi-house-door" },
+                { Menu: "Cari Buku", Status: "Aktif", Icon: "bi-search" },
+                { Menu: "Koleksi Baru", Status: "Aktif", Icon: "bi-stars" },
+                { Menu: "Info Perpus", Status: "Aktif", Icon: "bi-info-circle" },
+                { Menu: "Kontak", Status: "Aktif", Icon: "bi-envelope" }
+            ],
+            katalog: [
+                { Judul: "Atomic Habits", Pengarang: "James Clear", Penerbit: "Penguin Random House", Tahun: 2018, Kategori: "Self Development", Gambar: "https://images.unsplash.com/photo-1589998059171-988d887df646?w=200" },
+                { Judul: "Pulang", Pengarang: "Tere Liye", Penerbit: "Republika", Tahun: 2015, Kategori: "Fiksi", Gambar: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=200" },
+                { Judul: "The Psychology of Money", Pengarang: "Morgan Housel", Penerbit: "Harriman House", Tahun: 2020, Kategori: "Keuangan", Gambar: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=200" },
+                { Judul: "Bumi Manusia", Pengarang: "Pramoedya Ananta Toer", Penerbit: "Hasta Mitra", Tahun: 1980, Kategori: "Sastra", Gambar: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=200" },
+                { Judul: "Sapiens", Pengarang: "Yuval Noah Harari", Penerbit: "Harper", Tahun: 2011, Kategori: "Sejarah", Gambar: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=200" },
+                { Judul: "Deep Work", Pengarang: "Cal Newport", Penerbit: "Grand Central", Tahun: 2016, Kategori: "Produktivitas", Gambar: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=200" }
+            ]
+        };
+
+        let store = {
+            menu: [],
+            katalog: []
+        };
+
+        // Inisialisasi Aplikasi dengan Data Sampel
+        function initApp() {
+            // Gunakan data sampel (bisa diganti dengan Google Sheets nanti)
+            store.menu = SAMPLE_DATA.menu;
+            store.katalog = SAMPLE_DATA.katalog;
+            
+            renderNavigation();
+            // Default load Beranda
+            switchPage('Beranda');
+        }
+
+        // Render Menu Navigasi
+        function renderNavigation() {
+            const desktopNav = document.getElementById('nav-desktop');
+            const mobileNav = document.getElementById('nav-mobile');
+            
+            let desktopHtml = '';
+            let mobileHtml = '';
+            
+            store.menu.forEach(item => {
+                if(item.Status === 'Aktif') {
+                    desktopHtml += `<li><a onclick="switchPage('${item.Menu}')" class="font-semibold hover:text-primary cursor-pointer"><i class="bi ${item.Icon}"></i> ${item.Menu}</a></li>`;
+                    mobileHtml += `<li><a onclick="switchPage('${item.Menu}')" class="cursor-pointer"><i class="bi ${item.Icon}"></i> ${item.Menu}</a></li>`;
+                }
+            });
+            
+            desktopNav.innerHTML = desktopHtml;
+            mobileNav.innerHTML = mobileHtml;
+        }
+
+        // Render Card Buku
+        function renderCatalogCards(data, showNewBadge = false) {
+            if(!data || data.length === 0) {
+                return `<div class="col-span-full text-center text-gray-400 py-10">
+                            <i class="bi bi-emoji-frown text-5xl"></i>
+                            <p class="mt-2">Tidak ada buku ditemukan</p>
+                        </div>`;
+            }
+            
+            return data.map((buku, index) => {
+                const isNew = index < 2; // 2 buku pertama dianggap baru
+                return `
+                    <div class="card card-side bg-base-100 shadow-xl hover:shadow-2xl transition-all duration-300 border border-base-200">
+                        <figure class="w-1/3 min-w-[120px] bg-gray-100">
+                            <img src="${buku.Gambar || 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=200'}" 
+                                 alt="${buku.Judul}" 
+                                 class="h-full w-full object-cover"
+                                 onerror="this.src='https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=200'">
+                        </figure>
+                        <div class="card-body p-4 w-2/3">
+                            <div class="flex justify-between items-start">
+                                <span class="badge badge-accent badge-sm text-white font-semibold">${buku.Kategori || 'Umum'}</span>
+                                ${(showNewBadge && isNew) ? '<span class="badge badge-secondary badge-xs animate-pulse">NEW</span>' : ''}
+                            </div>
+                            <h3 class="card-title text-base line-clamp-2">${buku.Judul}</h3>
+                            <p class="text-xs text-gray-500 m-0"><i class="bi bi-person"></i> ${buku.Pengarang}</p>
+                            <p class="text-xs text-gray-400 m-0"><i class="bi bi-building"></i> ${buku.Penerbit} (${buku.Tahun})</p>
+                            <div class="card-actions justify-end mt-2">
+                                <button class="btn btn-xs btn-outline btn-primary rounded" onclick="showBookDetail('${buku.Judul}')">
+                                    <i class="bi bi-info-circle"></i> Detail
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filter Pencarian
+        function filterKatalog() {
+            const input = document.getElementById('search-input');
+            if(!input) return;
+            
+            const query = input.value.toLowerCase().trim();
+            let filtered = store.katalog;
+            
+            if(query) {
+                filtered = store.katalog.filter(buku => {
+                    return (buku.Judul && buku.Judul.toLowerCase().includes(query)) || 
+                           (buku.Pengarang && buku.Pengarang.toLowerCase().includes(query)) || 
+                           (buku.Kategori && buku.Kategori.toLowerCase().includes(query));
+                });
+            }
+            
+            const catalogList = document.getElementById('catalog-list');
+            if(catalogList) {
+                catalogList.innerHTML = renderCatalogCards(filtered);
+            }
+        }
+
+        // Detail Buku (Modal/Popup)
+        function showBookDetail(judul) {
+            const buku = store.katalog.find(b => b.Judul === judul);
+            if(!buku) return;
+            
+            alert(`📖 ${buku.Judul}\n✍️ Penulis: ${buku.Pengarang}\n🏢 Penerbit: ${buku.Penerbit}\n📅 Tahun: ${buku.Tahun}\n📚 Kategori: ${buku.Kategori}\n\nStatus: Tersedia di Rak ${Math.floor(Math.random() * 5) + 1}A`);
+        }
+
+        // Router Halaman
+        function switchPage(menuName) {
+            const contentArea = document.getElementById('content-area');
+            
+            switch(menuName) {
+                case 'Beranda':
+                    contentArea.innerHTML = `
+                        <div class="hero bg-base-100/80 rounded-2xl p-6 md:p-12 shadow-xl border border-base-200">
+                            <div class="hero-content text-center">
+                                <div class="max-w-md">
+                                    <i class="bi bi-book-half text-7xl text-primary mb-4"></i>
+                                    <h1 class="text-4xl font-extrabold text-primary">Selamat Datang di OPAC</h1>
+                                    <p class="py-6 text-gray-600">Cari buku, cek ketersediaan literatur, dan pantau koleksi terbaru perpustakaan kita dengan mudah dan cepat langsung dari gadget-mu!</p>
+                                    <div class="stats shadow stats-vertical md:stats-horizontal mb-4">
+                                        <div class="stat">
+                                            <div class="stat-title">Total Buku</div>
+                                            <div class="stat-value text-primary">${store.katalog.length}+</div>
+                                        </div>
+                                        <div class="stat">
+                                            <div class="stat-title">Member Aktif</div>
+                                            <div class="stat-value text-secondary">150+</div>
+                                        </div>
+                                    </div>
+                                    <button onclick="switchPage('Cari Buku')" class="btn btn-primary gap-2"><i class="bi bi-search"></i> Mulai Pencarian</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'Cari Buku':
+                    contentArea.innerHTML = `
+                        <div class="card bg-base-100 shadow-xl p-6 mb-8">
+                            <h2 class="text-2xl font-bold mb-4 text-secondary"><i class="bi bi-search"></i> Pencarian Katalog Buku</h2>
+                            <div class="join w-full">
+                                <input type="text" id="search-input" 
+                                       placeholder="Masukkan Judul, Pengarang, atau Kategori..." 
+                                       class="input input-bordered join-item w-full bg-base-200"
+                                       onkeyup="filterKatalog()" />
+                                <button class="btn btn-primary join-item" onclick="filterKatalog()">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-2"><i class="bi bi-info-circle"></i> Contoh: "Atomic", "Tere", "Fiksi"</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="catalog-list">
+                            ${renderCatalogCards(store.katalog)}
+                        </div>
+                    `;
+                    break;
+                    
+                case 'Koleksi Baru':
+                    contentArea.innerHTML = `
+                        <div class="text-center mb-8">
+                            <h2 class="text-3xl font-extrabold text-primary mb-2">📚 Koleksi Buku Terbaru</h2>
+                            <p class="text-gray-500">Buku-buku terbaru yang masuk ke perpustakaan kami</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="new-catalog-list">
+                            ${renderCatalogCards(store.katalog, true)}
+                        </div>
+                    `;
+                    break;
+                    
+                case 'Info Perpus':
+                    contentArea.innerHTML = `
+                        <div class="card bg-base-100 shadow-xl p-6 max-w-2xl mx-auto">
+                            <h2 class="text-2xl font-bold text-primary mb-4"><i class="bi bi-clock"></i> Jam Operasional & Layanan</h2>
+                            <div class="overflow-x-auto">
+                                <table class="table w-full">
+                                    <thead><tr><th>Hari</th><th>Jam Buka</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Senin - Kamis</td><td>07:00 - 15:30 WIB</td></tr>
+                                        <tr><td>Jumat</td><td>07:00 - 14:00 WIB</td></tr>
+                                        <tr><td>Sabtu - Minggu</td><td class="text-error font-semibold">Tutup</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="alert alert-info shadow-lg mt-6">
+                                <i class="bi bi-info-circle-fill text-xl"></i>
+                                <span>Maksimal peminjaman mandiri adalah 3 buku selama 7 hari kerja.</span>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'Kontak':
+                    contentArea.innerHTML = `
+                        <div class="card bg-base-100 shadow-xl p-6 max-w-lg mx-auto">
+                            <h2 class="text-2xl font-bold text-primary mb-4 text-center"><i class="bi bi-envelope"></i> Hubungi Kami</h2>
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-3 p-3 bg-base-200 rounded-lg">
+                                    <i class="bi bi-geo-alt text-2xl text-primary"></i>
+                                    <div>
+                                        <p class="font-semibold">Alamat</p>
+                                        <p class="text-sm text-gray-500">Jl. Pendidikan No. 123, Jakarta</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3 p-3 bg-base-200 rounded-lg">
+                                    <i class="bi bi-telephone text-2xl text-primary"></i>
+                                    <div>
+                                        <p class="font-semibold">Telepon</p>
+                                        <p class="text-sm text-gray-500">(021) 1234567</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3 p-3 bg-base-200 rounded-lg">
+                                    <i class="bi bi-envelope text-2xl text-primary"></i>
+                                    <div>
+                                        <p class="font-semibold">Email</p>
+                                        <p class="text-sm text-gray-500">perpustakaan@sekolah.sch.id</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-warning shadow-lg mt-6">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <span>Mode Demo - Data kontak adalah sampel</span>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                default:
+                    contentArea.innerHTML = `
+                        <div class="card bg-base-100 shadow-xl p-6 text-center">
+                            <h2 class="text-3xl font-bold text-accent mb-2">${menuName}</h2>
+                            <p class="text-gray-500">Menu ini berhasil dibuat dari navigasi dinamis!</p>
+                            <div class="py-10 text-6xl">✨</div>
+                        </div>
+                    `;
+            }
+        }
+
+        // Jalankan Aplikasi saat Dokumen Siap
+        window.onload = initApp;
+    </script>
+</body>
+</html>
